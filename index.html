@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MITHAQ — Heroes and villains</title>
+<meta name="claude:search" content="A talking character gallery for the MITHAQ Egyptian superhero universe. Tap a hero or villain portrait and they speak their own origin story and powers aloud, with the words highlighted as they talk. Dark gold-and-black cinematic look, like a movie character select screen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07070a;--panel:#121117;--ink:#f1ece0;--dim:#a39e92;--gold:#d9a93f;--red:#d8333b;--line:#2a2731}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;margin:0;line-height:1.05}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:relative;min-height:min(56vh,520px);display:flex;align-items:flex-end;background:#000 url(img/team.jpg) center/cover}
+.top::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,var(--bg))}
+.top div{position:relative;z-index:1;width:100%;max-width:1240px;margin:0 auto;padding:24px 20px}
+.top h1{font-size:clamp(34px,6vw,52px);color:var(--gold)}
+.top p{margin:8px 0 0;color:var(--dim);max-width:60ch}
+.lang{display:inline-flex;margin-top:14px;border:1px solid var(--gold);border-radius:22px;overflow:hidden}
+.lang button{min-height:44px;padding:0 18px;border:0;background:transparent;color:var(--ink)}
+.lang button[aria-pressed=true]{background:var(--gold);color:#000;font-weight:600}
+.vnote{display:none;margin-top:12px!important;padding:10px 14px;border:1px solid var(--red);border-radius:10px;color:var(--ink)!important;font-size:14px}
+</style>
+<header class="top"><div>
+<h1>MITHAQ <span lang="ar">ميثاق</span></h1>
+<p id="hint" dir="rtl">دوس على أي بطل أو شرير عشان يحكيلك حكايته وقوته. دوس تاني عشان يسكت.</p>
+<div class="lang" role="group" aria-label="Language"><button data-l="ar" aria-pressed="true">مصري</button><button data-l="en" aria-pressed="false">English</button></div>
+<p class="vnote" id="vnote" dir="rtl">مفيش صوت عربي متسطب على جهازك. على الماك: System Settings ← Accessibility ← Spoken Content ← System Voice ← Manage Voices، ونزّل صوت عربي (Arabic)، وبعدين افتح الأبلكيشن تاني.</p>
+</div></header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:8px 20px 140px}
+.sec{margin:36px 0 14px;display:flex;align-items:baseline;gap:12px}
+.sec h2{font-size:30px}
+.sec span{color:var(--dim)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.card{position:relative;border:1px solid var(--line);background:var(--panel);border-radius:14px;overflow:hidden;padding:0;text-align:left;color:inherit;transition:transform .2s,border-color .2s}
+.card:hover{transform:translateY(-3px);border-color:var(--c)}
+.card img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:var(--pos,center)}
+.card .t{padding:12px 14px 14px;border-top:3px solid var(--c)}
+.card h3{font-size:20px;color:var(--c)}
+.card small{color:var(--dim);display:block;margin-top:4px;font-size:13px}
+.card.on{border-color:var(--c);box-shadow:0 0 0 2px var(--c),0 0 40px -6px var(--c)}
+.card .wave{position:absolute;top:10px;right:10px;display:none;gap:3px;background:#000a;padding:8px;border-radius:20px}
+.card.on .wave{display:flex}
+.wave i{width:4px;height:14px;background:var(--c);border-radius:2px;animation:w .8s infinite ease-in-out}
+.wave i:nth-child(2){animation-delay:.15s}.wave i:nth-child(3){animation-delay:.3s}
+@keyframes w{50%{transform:scaleY(.3)}}
+.pair{color:var(--dim);font-size:13px;margin-top:6px}
+.pair b{color:var(--ink);font-weight:600}
+</style>
+<main>
+<div class="sec"><h2 style="color:var(--gold)">Heroes</h2><span>The five founders</span></div>
+<div class="grid" id="heroes"></div>
+<div class="sec"><h2 style="color:var(--red)">Villains</h2><span>Their antagonists, and the greater threat</span></div>
+<div class="grid" id="villains"></div>
+</main>
+
+<style>
+.bar{position:fixed;left:0;right:0;bottom:0;background:#0d0c12f2;border-top:1px solid var(--line);backdrop-filter:blur(8px);transform:translateY(105%);transition:transform .3s;z-index:5}
+.bar.show{transform:none}
+.bar>div{max-width:1240px;margin:0 auto;padding:14px 20px;display:flex;gap:16px;align-items:center}
+.bar img{width:64px;height:64px;border-radius:50%;object-fit:cover;object-position:var(--pos,center);border:2px solid var(--c);flex:none}
+.bar .txt{flex:1;max-height:5.2em;overflow:auto;font-size:15px;color:var(--dim)}
+.bar .txt b{color:var(--c);font-family:Cinzel,serif;display:block;font-size:16px}
+.bar mark{background:none;color:var(--ink)}
+.bar .x{flex:none;min-width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 16px}
+.warn{display:none;max-width:1240px;margin:20px auto 0;padding:0 20px;color:var(--dim);font-size:14px}
+</style>
+<p class="warn" id="warn">Your browser doesn't support speech, so the story will be shown as text instead.</p>
+<div class="bar" id="bar"><div>
+<img id="bimg" alt="">
+<div class="txt" id="btxt"></div>
+<button class="x" id="stop">Stop</button>
+</div></div>
+
+<script>
+{
+const H=[
+{id:"qenmaa",name:"Qenmaa",real:"Omar El-Amin",c:"#d9a93f",pos:"70% 30%",g:"m",pitch:1,rate:1,rival:"Hekasfet",
+say:"I'm Omar El-Amin. I'm not a thief, and I never wanted to be a hero. My mother was seriously ill, and I had no way to pay for her treatment, so I broke into an ancient tomb. Inside, a mysterious curse made me the bearer of the power of King Qenmaa. Now I have enhanced physical abilities, and I command a golden mystical energy. As my control grows, I can shape it into constructs, weapons, restraints and defensive barriers. One day, maybe, I'll even fly. I started out impulsive and street smart. Now I lead MITHAQ, and I protect the people I once was."},
+{id:"sanad",name:"Sanad",real:"Fares Sanad",c:"#3d8cff",pos:"70% 30%",g:"m",pitch:1.05,rate:1.05,rival:"Dr. Ghaleb Ghadar",
+say:"My name is Fares Sanad. I was training to be a professional MMA fighter, until doctors told me I had a rare, incurable disease. Dr. Ghaleb Ghadar offered me an experimental serum. It was supposed to fix me. Instead, the experiment went wrong, and it transformed me. Now my body absorbs, stores and releases kinetic energy. Every hit I take, I can give back through my strikes, and I use it to move faster and jump further. The disease didn't disappear. It's part of me now. I never wanted this body, but I'm learning to control it."},
+{id:"mirage",name:"Mirage",real:"Nazly Megahed",c:"#c9c3d6",pos:"72% 30%",g:"f",pitch:1.1,rate:1,rival:"Vortex",
+say:"I'm Nazly Megahed, a reporter. For most of my life I believed I had an ordinary childhood. I didn't. When I was a baby, a mysterious phenomenon, something unknown to humanity, changed my existence. My parents survived it, and they hid the truth from me. My powers stayed dormant for years, and only now are they emerging. I can control my density. I can become intangible and phase through solid objects, or make myself so dense that physical damage barely touches me. I can even phase just part of my body. There's a prophecy about me, and I'm only beginning to understand it."},
+{id:"shadow",name:"Shadow",real:"Malik Adly",c:"#9aa3b5",pos:"72% 35%",g:"m",pitch:.9,rate:.95,rival:"Ragheb El-Zoghby",
+say:"I'm Malik Adly, a detective. During an investigation, I encountered a mysterious supernatural entity, and something happened to me. Now I'm a complete biological shapeshifter. I can become any person I've seen with my own eyes, copying their face, their voice and their accent. I can turn into any animal that exists today, change single parts of my body, or combine features from different species into hybrid forms. My clothes change with me. But I can't copy memories, personality, knowledge or skills, and a photograph isn't enough. At first I couldn't control it. Experience is teaching me."},
+{id:"abqareeno",name:"3abqareeno",real:"Zain Mahmoud",c:"#ff7a1a",pos:"50% 30%",g:"m",pitch:1.25,rate:1.1,rival:"Dr. Kamel El-Said",
+say:"Um, hi. I'm Zain Mahmoud. I'm twenty, and I study Computer and Electronics Engineering. I'm shy, and honestly a bit awkward. I don't have superpowers, and I'm not strong. What I have is creativity, and I build things. My modular technology system adapts to whatever I need: combat, defence, mobility, reconnaissance, and rescue. I control it all from the black and orange hub on my forearm. Standing next to people with powers like theirs is terrifying. But every time I do it, I get a little braver."}
+];
+const V=[
+{id:"hekasfet",name:"Hekasfet",real:"Tarek El-Gohary",c:"#e0333c",pos:"50% 30%",g:"m",pitch:.6,rate:.88,rival:"Qenmaa",
+say:"I am Tarek El-Gohary. Politician. Scholar. Billionaire. For years I searched for the power of King Qenmaa, and a desperate nobody named Omar took it before I could claim it. So I hunt him. That power means authority, influence, wealth, superiority, and it should be mine. When an evil ancient Egyptian spirit offered me its own power, I accepted it willingly. Now I am Hekasfet. I wield corrupted crimson energy. I spread corruption through people, objects and everything around me. I drain life, and I endure what would destroy anyone else. And I always want more. Whatever is destroyed along the way, I can ignore."},
+{id:"ghadar",name:"Dr. Ghaleb Ghadar",real:"Scientist",c:"#4fd16a",pos:"75% 30%",g:"m",pitch:.75,rate:.92,rival:"Sanad",
+say:"I am Doctor Ghaleb Ghadar, scientist and pharmaceutical entrepreneur. When I injected young Fares with my serum and saw what he became, I had my proof. My research could create extraordinary biological change. So I injected myself, with a different, far more ambitious formula. I kept my mind and my personality, and I gained so much more: extreme strength, enhanced durability, regeneration. And I never stop. My body keeps evolving, mutating, adapting. Fares never wanted his gift. I chose mine, because it proves what I always knew. I am superior. Evolution, without limits."},
+{id:"vortex",name:"Vortex",real:"Adham El-Rashidi",c:"#8e5cff",pos:"75% 30%",g:"m",pitch:.5,rate:.82,rival:"Mirage",
+say:"Humans call me Adham El-Rashidi. That is only a mask. I am Vortex, a being from beyond your dimension. I discovered a prophecy about a girl destined to destroy my kind. I found her when she was a baby, and I tried to end her. She died that night. Or so I believe. I travel between dimensions and open portals. I phase through matter, distort space and redirect your attacks back at you. I project energy from my own dimension, imprison my enemies in spaces beyond reality, and tear unstable rifts in the world itself."},
+{id:"ragheb",name:"Ragheb El-Zoghby",real:"Leader of The Circle",c:"#b08d57",pos:"50% 40%",g:"m",pitch:.8,rate:.85,rival:"Shadow",
+say:"My name is Ragheb El-Zoghby. To the public I'm a respected, successful businessman. In private, I lead The Circle: trafficking, smuggling, black markets, corruption, money laundering, and much more. I have no superpowers, and I don't need any. My weapons are intelligence, patience, manipulation, reach and ruthlessness. The detective can wear any face he has seen. But he can't steal what's inside a man's head. I can. I understand people, and so I control them."},
+{id:"kamel",name:"Dr. Kamel El-Said",real:"Professor",c:"#39e07a",pos:"78% 30%",g:"m",pitch:.35,rate:.9,rival:"3abqareeno",
+say:"I am Doctor Kamel El-Said, professor of robotics, artificial intelligence and cybernetics. Zain is one of my students. When I was a young boy, I watched my parents burn, and nobody could save them. That day I learned how fragile the human body is. Machines do not have that weakness. So I deliberately turned myself into a humanoid machine, and I kept my intelligence and my consciousness. My body gives me superhuman strength, enhanced durability, rapid processing and integrated weaponry. And I can interface with technology, and control it."},
+{id:"axiom",name:"Axiom",real:"Seif Hamed",c:"#ff3d9a",pos:"50% 30%",g:"m",pitch:.55,rate:.95,rival:"All of MITHAQ",
+say:"I am Seif Hamed. I am also Axiom. Half of me is still the man you see; the other half is something else entirely. I am the reason five strangers had to become one team. Mind control is only the beginning of what I can do. And when you think you've defeated me, remember: I serve something higher. Others will come after me, each more dangerous than the last."}
+];
+const AR={
+qenmaa:"أنا عمر الأمين. أنا مش حرامي، وعمري ما كنت عايز أبقى بطل. انا كنت عايز ابقى انسان طبيعي، بس امي كانت تعبانة، و انا ماكنش معايا فلوس أعالجها، فدخلت مقبرة فرعونية. و جوة المقبرة، لعنة خلتني انا اللي شايل قوة الملك قِنماع. دلوقتي جسمي بقى أقوى بكتير، وبتحكم في طاقة دهبي سحرية. وكل ما بسيطر عليها أكتر، بقدر أشكّلها أسلحة، وقيود، ودروع تحميني. ويمكن في يوم من الأيام أطير كمان. أنا بدأت واحد متهور، ابن شارع. النهارده أنا قائد ميثاق، وبحمي الناس اللي كنت واحد منهم.",
+sanad:"اسمي فارس سند. كنت بتمرن عشان أبقى لاعب MMA professional، لحد ما الدكاترة قالولي إن عندي مرض نادر ملوش علاج. الدكتور غالب غدار عرض عليّا مصل تجريبي، وكان المفروض يعالجني. بس التجربة باظت، وبدل ما أخف، اتحولت. دلوقتي جسمي بيمتص kinetic energy، وبيخزنها، وبيطلعها تاني. كل ضربة باخدها، بقدر أرجعها في ضرباتي، وبستخدمها عشان أتحرك أسرع وأنط أعلى. المرض مختفاش، بقى جزء مني. أنا عمري ما طلبت الجسم ده، بس بتعلم أسيطر عليه.",
+mirage:"أنا نازلي مجاهد، صحفية. طول عمري كنت فاكرة إن طفولتي عادية. بس الحقيقة لأ. وأنا لسه بيبي، حصلت ظاهرة غامضة، حاجة البشر عمرهم ما عرفوها، وغيّرت وجودي كله. أهلي نجيوا منها، وخبّوا عني الحقيقة. قوتي فضلت نايمة سنين، ودلوقتي بس بدأت تظهر. أقدر أتحكم في كثافتي. أقدر أبقى شفافة وأعدّي من جوه الحيطان، أو أخلّي جسمي تقيل وصلب لدرجة إن مفيش ضربة تأثر فيّا. وأقدر كمان أعدّي جزء بس من جسمي. في نبوءة عني، وأنا لسه بابتدي أفهمها.",
+shadow:"أنا مالك عدلي، محقق. وأنا بحقق في قضية، قابلت كيان خارق غامض، وحصلّي حاجة غريبة. دلوقتي أقدر أتحول بيولوجياً بالكامل. أقدر أبقى أي حد شفته بعيني، بنفس شكله وصوته ولهجته. وأقدر أتحول لأي حيوان موجود، أو أغيّر جزء واحد بس من جسمي، أو أجمع صفات من كائنات مختلفة في شكل هجين. وهدومي بتتحول معايا. بس مقدرش آخد ذكريات حد، ولا شخصيته، ولا معلوماته، ولا مهاراته. والصورة لوحدها مش كفاية. في الأول مكنتش عارف أسيطر عليها، والتجربة هي اللي بتعلمني.",
+abqareeno:"إمم... أهلاً. أنا زين محمود، عندي عشرين سنة، وبدرس computer engineering. أنا introvert، وبصراحة مش شاطر أوي في الكلام مع الناس. معنديش قوى خارقة، ومش قوي جسمانياً. اللي عندي هو الإبداع، creativity، وبعرف أخترع. عملت سيستم تكنولوجي بيتركب ويتغير على حسب اللي محتاجه: قتال، دفاع، حركة، استطلاع، وإنقاذ. بعمل كل حاجة، وبتحكم فيه كله من الجهاز اللي في ايدي ده. إني أقف قدام ناس عندهم قوى زي دي حاجة بتخوّف. بس كل مرة بعملها، شجاعتي بتزيد شوية.",
+hekasfet:"أنا بقى طارق الجوهري. سياسي، وعالم، وملياردير. قعدت سنين كتير اوي بدوّر على قوة الملك قِنماع، وفي الآخر عيل زي عمر خدها قبلي. عشان كده أنا وراه ومش هسيبه. القوة دي بتاعتي. النفوذ و السلطة بتوعي، هي من حقي انا. فلما طلعلي حِكاسفِت العدو اللدود لقنماع و عرض عليا قوته، قبلتها و بمزاجي. دلوقتي أنا معايا قوته. وبنشر الفساد في الناس والحاجات، و بتبسط اوي وانا بعمل كدة.",
+ghadar:"أنا الدكتور غالب غدر، عالم وصاحب شركة أدوية. لما حقنت فارس بالمصل بتاعي وشفت هو بقى إيه، كان ده الدليل اللي مستنيه. أبحاثي تقدر تعمل تغيير بيولوجي خارق. فحقنت نفسي، بتركيبة تانية أطمع بكتير. عقلي فضل زي ما هو، بس شخصيتي اتغيرت كتير عشان انا اخدت حاجات كتير اوي من المصل: قوة رهيبة، وجسم صعب يتكسر، وقدرة إني أتجدد. ومبقفش. جسمي بيتطور على طول، بيتحوّر، وبيتأقلم. فارس عمره ما كان عايز اللي حصله. أنا اللي اخترت. لأن ده بيثبت اللي كنت عارفه من الأول: أنا أعلى منكم كلكم.",
+vortex:"البشر بيسموني أدهم الرشيدي. بس ده مجرد قناع. أنا فورتِكس، كائن من بُعد تاني غير بُعدكم. لقيت نبوءة عن بنت مكتوب عليها تدمّر جنسي كله. لقيتها وهي لسه بيبي، وحاولت أخلص عليها. وماتت الليلة دي... أو ده اللي أنا فاكره. أنا بتنقّل بين الأبعاد، وبفتح بوابات. بعدّي من جوه المادة، وبلوي المكان، وبرجّعلك ضربتك في وشك. في portals بفتحها اقدر اعمل بيها اللي انا عايزه. بطلّع طاقة من بُعدي أنا، وبحبس أعدائي في أماكن برّه الواقع، وبقطّع شقوق في العالم نفسه. انا فورتيكس.",
+ragheb:"أنا راغب الزغبي. قدام الناس، أنا راجل أعمال محترم وناجح. وفي السر، أنا اللي بدير الدايرة: تهريب، وإتجار، وسوق سودا، وفساد، وغسيل أموال، وحاجات تانية كتير. معنديش قوى خارقة، ومش محتاجها. سلاحي دماغي، وصبري، وإني أعرف ألعب بالناس، وإيدي الطويلة، وإني مبرحمش. المحقق ده يقدر يلبس وش أي حد شافه. بس ميقدرش يسرق اللي جوه دماغ الراجل. أنا أقدر. أنا فاهم الناس، وعشان كده بتحكم فيهم.",
+kamel:"أنا الدكتور كامل السعيد، أستاذ robotics w AI. وأنا صغير، شفت أبويا وأمي بيتحرقوا قدام عيني، ومحدش قدر ينقذهم. اليوم ده فهمت جسم الإنسان ضعيف قد إيه. المكن معندوش الضعف ده. فحوّلت نفسي بإيدي لآلة على شكل إنسان، وحافظت على عقلي ووعيي. جسمي الجديد فيه قوة خارقة، ومتانة، وسرعة تفكير، وأسلحة جواه. وأقدر أتصل بأي tech... وأتحكم فيها. انا Evolution.",
+axiom:"أنا سيف حامد. وأنا كمان أكسيوم. انا كنت مع عمر في المقبرة، كنت مفهمه اننا نازلين نسرق علشان الفلوس، بس انا كنت نازل اجيب حاجة للمنظمة اللي انا شغال معاها، و بالصدفة هو اخد القوة بتاعته دي. نصّي لسه الراجل اللي إنت شايفه، والنص التاني حاجة تانية خالص. أنا السبب إن خمس أغراب اضطروا يبقوا فريق واحد. التحكم في العقول ده مجرد البداية. ولما تفتكر إنك هزمتني، افتكر: أنا بخدم حاجة أعلى مني. وهييجي بعدي غيري، كل واحد أخطر من اللي قبله. بس قبل ما اموت انا اكتشفت ان المنظمة كانت بتلعب بيا و ان انا كنت مجرد قشاط في اللعبة بتاعتهم، علشان كدة حذرت ميثاق من الخطر ده قبل ما اموت."
+};
+let lang='ar';try{lang=localStorage.getItem('mq-lang')||'ar'}catch(e){}
+const txt=d=>lang==='ar'?AR[d.id]:d.say;
+const card=d=>`<button class="card" id="c-${d.id}" style="--c:${d.c};--pos:${d.pos}" aria-label="Hear ${d.name}">
+<img src="img/${d.id}.jpg" alt="${d.name}" loading="lazy">
+<span class="wave"><i></i><i></i><i></i></span>
+<div class="t"><h3>${d.name}</h3><small>${d.real}</small><div class="pair">Rival: <b>${d.rival}</b></div></div></button>`;
+heroes.innerHTML=H.map(card).join('');
+villains.innerHTML=V.map(card).join('');
+const all=[...H,...V], synth=window.speechSynthesis;
+if(!synth) warn.style.display='block';
+let voices=[],cur=null;
+const loadV=()=>{const a=synth?synth.getVoices():[];
+  voices=a.filter(v=>lang==='ar'?/^ar/i.test(v.lang):/^en/i.test(v.lang));
+  if(lang==='ar'){const eg=voices.filter(v=>/EG/i.test(v.lang));if(eg.length)voices=[...eg,...voices.filter(v=>!eg.includes(v))]}
+  vnote.style.display=synth&&a.length&&lang==='ar'&&!voices.length?'block':'none'};
+if(synth){setTimeout(loadV,0);synth.onvoiceschanged=loadV}
+const F=/samantha|karen|moira|tessa|victoria|fiona|serena|female|zira|susan|allison|ava|kate|joanna|salli|kimberly|veena|google uk english female|google us english|salma|zariyah|laila|layla|mariam|amira|hoda|hala|amina|mona|reem|sana/i;
+const M=/daniel|alex|fred|tom|oliver|arthur|aaron|rishi|gordon|male|david|mark|james|ralph|google uk english male|shakir|majed|maged|tarik|hamed|naayf|omar|ahmed|bassel|moaz|hamdan/i;
+function pick(d,i){
+  const pool=voices.filter(v=>d.g==='f'?F.test(v.name):M.test(v.name)&&!F.test(v.name));
+  const p=pool.length?pool:voices; return p.length?p[0]:null}
+function setLang(l){lang=l;try{localStorage.setItem('mq-lang',l)}catch(e){}stopAll();loadV();
+  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));
+  hint.textContent=l==='ar'?'دوس على أي بطل أو شرير عشان يحكيلك حكايته وقوته. دوس تاني عشان يسكت.':'Tap any hero or villain to hear them tell their own story and powers. Tap again to stop.';
+  hint.dir=l==='ar'?'rtl':'ltr'}
+document.querySelector('.lang').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setLang(b.dataset.l)});
+const REC=new Set(['qenmaa','sanad','mirage','shadow','abqareeno','hekasfet','ghadar','vortex','ragheb','kamel','axiom']);
+const au=new Audio();au.preload='none';
+function stopAll(){synth&&synth.cancel();au.pause();au.onended=au.ontimeupdate=null;document.querySelectorAll('.card.on').forEach(c=>c.classList.remove('on'));bar.classList.remove('show');cur=null}
+function esc(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+function show(d,upto){const s=txt(d);btxt.dir=lang==='ar'?'rtl':'ltr';btxt.innerHTML=`<b>${d.name}</b>`+(upto==null?esc(s):`<mark>${esc(s.slice(0,upto))}</mark>${esc(s.slice(upto))}`)}
+function play(d){
+  if(cur===d.id){stopAll();return}
+  stopAll();cur=d.id;
+  const el=document.getElementById('c-'+d.id);el.classList.add('on');
+  bar.style.setProperty('--c',d.c);bar.style.setProperty('--pos',d.pos);
+  bimg.src=`img/${d.id}.jpg`;bimg.alt=d.name;show(d,0);bar.classList.add('show');
+  if(lang==='ar'&&REC.has(d.id)){
+    const s=txt(d);au.src=`audio/${d.id}.mp3`;
+    au.ontimeupdate=()=>{if(cur===d.id&&au.duration){const n=s.indexOf(' ',Math.floor(s.length*au.currentTime/au.duration));show(d,n<0?s.length:n)}};
+    au.onended=()=>{if(cur===d.id){el.classList.remove('on');show(d,s.length);cur=null}};
+    au.play().catch(()=>{});return}
+  if(!synth)return;
+  const s=txt(d),u=new SpeechSynthesisUtterance(s);
+  const v=pick(d,all.indexOf(d)); if(v){u.voice=v;u.lang=v.lang}else u.lang=lang==='ar'?'ar-EG':'en-US';
+  u.pitch=d.pitch;u.rate=lang==='ar'?d.rate*.95:d.rate;
+  u.onboundary=e=>{if(cur===d.id){const n=s.indexOf(' ',e.charIndex);show(d,n<0?s.length:n)}};
+  u.onend=()=>{if(cur===d.id){el.classList.remove('on');show(d,s.length);cur=null}};
+  try{synth.speak(u)}catch(e){}
+}
+document.querySelector('main').addEventListener('click',e=>{const b=e.target.closest('.card');if(b)play(all.find(d=>'c-'+d.id===b.id))});
+stop.addEventListener('click',stopAll);
+setLang(lang);
+addEventListener('keydown',e=>{if(e.key==='Escape')stopAll()});
+}
+</script>
+</body>
+</html>
